@@ -7,7 +7,7 @@ import PlayerBar from './components/PlayerBar';
 import AddSongModal from './components/AddSongModal';
 import { useFacialExpression } from './hooks/useFacialExpression';
 
-const API_BASE_URL = 'http://localhost:3000';
+const API_BASE_URL = (import.meta.env.VITE_API_URL || 'http://localhost:3000').replace(/\/+$/, '');
 
 function App() {
     const {

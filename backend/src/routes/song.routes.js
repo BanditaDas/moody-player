@@ -1,5 +1,6 @@
 const express = require('express');
 const router = express.Router();
+const mongoose = require('mongoose');
 const multer = require('multer');
 const uploadFile = require('../service/storage.service');
 const { fetchSongsByMood } = require('../service/musicLibrary.service');
@@ -73,8 +74,19 @@ router.get('/songs', async (req, res) => {
             ? { mood: new RegExp(`^${escapeRegex(normalizedMood)}$`, 'i') }
             : {};
 
+        const dbSongsPromise =
+            mongoose.connection.readyState === 1
+                ? songModel
+                      .find(dbFilter)
+                      .sort({ _id: -1 })
+                      .catch((err) => {
+                          console.warn('MongoDB query failed:', err.message);
+                          return [];
+                      })
+                : Promise.resolve([]);
+
         const [dbSongs, librarySongs] = await Promise.all([
-            songModel.find(dbFilter).sort({ _id: -1 }),
+            dbSongsPromise,
             fetchSongsByMood(normalizedMood, excludeIds),
         ]);
 
